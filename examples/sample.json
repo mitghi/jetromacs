@@ -1,0 +1,20 @@
+{
+  "users": [
+    { "name": "Alice",   "age": 34, "role": "admin",  "tags": ["a", "b"] },
+    { "name": "Bob",     "age": 27, "role": "editor", "tags": ["b"] },
+    { "name": "Carol",   "age": 41, "role": "admin",  "tags": ["a", "c"] },
+    { "name": "Dan",     "age": 22, "role": "viewer", "tags": [] },
+    { "name": "Eve",     "age": 38, "role": "editor", "tags": ["a"] }
+  ],
+  "meta": {
+    "version": "1.4.2",
+    "generated_at": "2026-05-09T00:00:00Z",
+    "counts": { "admin": 2, "editor": 2, "viewer": 1 }
+  },
+  "logs": [
+    { "level": "info",  "msg": "boot",        "ts": 1714694400 },
+    { "level": "warn",  "msg": "slow query",  "ts": 1714694500 },
+    { "level": "error", "msg": "auth failed", "ts": 1714694600 },
+    { "level": "info",  "msg": "shutdown",    "ts": 1714694700 }
+  ]
+}
