@@ -169,6 +169,7 @@
     (setq-local company-require-match nil)
     (setq-local company-frontends '(company-pseudo-tooltip-frontend
                                     company-echo-metadata-frontend))
+    (setq-local company-transformers nil)
     ;; Re-assert after every company command — guards against global
     ;; `(setq company-idle-delay nil)' in the user's init.
     (add-hook 'post-command-hook
@@ -557,21 +558,34 @@ Use when the auto-popup won't appear — paste output to a bug report."
           (erase-buffer) (insert doc))
         (current-buffer)))))
 
+(defun jetromacs--symbol-bounds ()
+  "Return (START . END) of the identifier ending at point, or nil.
+Avoids `looking-back' (returns shortest match → wrong prefix)."
+  (let* ((end   (point))
+         (start (save-excursion
+                  (skip-chars-backward "A-Za-z0-9_")
+                  (point))))
+    (when (and (> end start)
+               (let ((c (char-after start)))
+                 (or (and (>= c ?A) (<= c ?Z))
+                     (and (>= c ?a) (<= c ?z))
+                     (= c ?_))))
+      (cons start end))))
+
 (defun jetromacs-completion-at-point ()
   "Completion source over the full jetro builtin catalog.
 
 Provides `:annotation-function' for inline signatures and
 `:company-doc-buffer' for the full doc popup (compatible with
 company-mode and corfu's `corfu-info-documentation')."
-  (when (looking-back "\\([A-Za-z_][A-Za-z0-9_]*\\)" (line-beginning-position))
-    (let ((start (match-beginning 1))
-          (end   (match-end 1)))
-      (list start end
-            (completion-table-dynamic
-             (lambda (prefix)
-               (cl-remove-if-not
-                (lambda (n) (string-prefix-p prefix n))
-                jetromacs-builtin-names)))
+  (when-let* ((bounds (jetromacs--symbol-bounds)))
+    (let* ((start  (car bounds))
+           (end    (cdr bounds))
+           (prefix (buffer-substring-no-properties start end))
+           (cands  (cl-remove-if-not
+                    (lambda (n) (string-prefix-p prefix n))
+                    jetromacs-builtin-names)))
+      (list start end cands
             :exclusive           'yes
             :annotation-function #'jetromacs--annotate
             :company-doc-buffer  #'jetromacs--doc-buffer
